@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   FlaskConical,
   Home,
+  Lightbulb,
   Menu,
   Moon,
   Search,
@@ -11,7 +12,7 @@ import {
   Sun,
 } from 'lucide-react';
 
-export type AppView = 'dashboard' | 'lesson' | 'labs' | 'formulas' | 'practice';
+export type AppView = 'dashboard' | 'lesson' | 'labs' | 'formulas' | 'tips' | 'practice';
 
 interface TopbarProps {
   view: AppView;
@@ -74,6 +75,14 @@ export const Topbar: React.FC<TopbarProps> = ({
           >
             <Sigma size={14} />
             <span className="nav-label">Formulas</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-pill ${view === 'tips' ? 'active' : ''}`}
+            onClick={() => onNavigate('tips')}
+          >
+            <Lightbulb size={14} />
+            <span className="nav-label">Tips &amp; Tricks</span>
           </button>
           <button
             type="button"
