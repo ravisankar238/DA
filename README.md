@@ -1,32 +1,46 @@
-# React + TypeScript + Vite
+# GATE DA Studio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Interactive web platform covering the complete official **GATE Data Science & Artificial Intelligence (DA)** syllabus (8 sections, 42 lessons), built with React, TypeScript, Vite, and KaTeX.
 
-Currently, two official plugins are available:
+## Features
+- **8 Official Sections (42 Lessons):** Probability & Statistics, Linear Algebra, Calculus & Optimization, Python/DSA/Algorithms, DBMS & Warehousing, Machine Learning, Artificial Intelligence, and General Aptitude.
+- **7 Interactive Visual Labs:** Distribution & Bayes Explorer, 2D Matrix/Eigen/SVD Visualizer, Gradient Descent & Taylor Series Lab, Sorting Algorithm Stepper, Live In-Browser SQL Sandbox, ML Playground (OLS/Ridge, K-Means, PCA), and AI Search Grid (BFS, DFS, Greedy, A\*).
+- **GATE Mock Exam Simulator:** MCQ, MSQ, and NAT questions with official marking scheme, negative marking on MCQs only, timer, question palette, and explanations.
+- **Formula Cheat Sheet:** Searchable, print-ready KaTeX reference across all 8 sections.
+- **Progress Persistence:** Completed lessons, bookmarks, notes, quiz accuracy, streak, and theme stored locally in `localStorage`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Local Development
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Production Build
+
+```powershell
+npm run build
+npm run preview
+```
+
+## Deploying to GitHub Pages
+
+This repo is pre-configured with:
+- `vite.config.ts` (`base: './'`) for subpath-safe asset and KaTeX font loading.
+- `public/.nojekyll` to bypass Jekyll processing.
+- `.github/workflows/deploy.yml` to automatically build and deploy `dist/` on pushes to `main` or `master` (plus manual runs via `workflow_dispatch`).
+
+### Setup Steps
+1. Create a **new empty repository** on GitHub (do not initialize with README/gitignore).
+2. Make sure `git` is initialized **inside this project folder** (not a parent folder like `Desktop`), then push:
+   ```powershell
+   git init
+   git add .
+   git commit -m "Initial commit: GATE DA Studio"
+   git branch -M main
+   git remote add origin https://github.com/<your-username>/<your-repo>.git
+   git push -u origin main
+   ```
+3. On GitHub, go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
+4. Open the **Actions** tab to watch the deployment finish and view your live URL:
+   `https://<your-username>.github.io/<your-repo>/`
