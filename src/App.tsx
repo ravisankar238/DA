@@ -6,6 +6,7 @@ import { LessonView } from './components/LessonView';
 import { PracticeHub } from './components/PracticeHub';
 import { SearchModal } from './components/SearchModal';
 import { Sidebar } from './components/Sidebar';
+import { TipsTricks } from './components/TipsTricks';
 import { Topbar } from './components/Topbar';
 import type { AppView } from './components/Topbar';
 import { ALL_LESSONS, getLessonById } from './data';
@@ -79,6 +80,18 @@ export const App: React.FC = () => {
         bookmarkedLessons: exists
           ? prev.bookmarkedLessons.filter((x) => x !== id)
           : [...prev.bookmarkedLessons, id],
+      };
+    });
+  };
+
+  const handleToggleSaveTip = (id: string) => {
+    setProgress((prev) => {
+      const exists = prev.savedTips.includes(id);
+      return {
+        ...prev,
+        savedTips: exists
+          ? prev.savedTips.filter((x) => x !== id)
+          : [...prev.savedTips, id],
       };
     });
   };
@@ -157,6 +170,13 @@ export const App: React.FC = () => {
           )}
           {view === 'labs' && <LabsHub />}
           {view === 'formulas' && <FormulaSheet />}
+          {view === 'tips' && (
+            <TipsTricks
+              savedTips={progress.savedTips}
+              onToggleSaveTip={handleToggleSaveTip}
+              onSelectLesson={handleSelectLesson}
+            />
+          )}
           {view === 'practice' && <PracticeHub onRecordAttempt={handleRecordAttempt} />}
         </main>
       </div>
@@ -166,6 +186,7 @@ export const App: React.FC = () => {
         onClose={() => setSearchOpen(false)}
         onSelectLesson={handleSelectLesson}
         onOpenFormulas={() => handleNavigate('formulas')}
+        onOpenTips={() => handleNavigate('tips')}
       />
     </div>
   );

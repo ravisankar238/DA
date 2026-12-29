@@ -100,6 +100,20 @@ export interface FormulaItem {
   note?: string;
 }
 
+export type TipCategory = 'Shortcut' | 'Trap' | 'Strategy' | 'Memory Aid' | 'Time Saver';
+
+export interface TipItem {
+  id: string;
+  sectionId: SectionId | 'exam';
+  category: TipCategory;
+  impact: 'Essential' | 'High' | 'Bonus';
+  title: string;
+  summary: string;
+  detail: string;
+  example?: string;
+  lessonId?: string;
+}
+
 export interface QuizAttemptRecord {
   questionId: string;
   sectionId: SectionId;
@@ -111,6 +125,7 @@ export interface QuizAttemptRecord {
 export interface UserProgress {
   completedLessons: string[];
   bookmarkedLessons: string[];
+  savedTips: string[];
   notes: Record<string, string>;
   attempts: QuizAttemptRecord[];
   lastLessonId?: string;

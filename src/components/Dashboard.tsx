@@ -11,12 +11,13 @@ import {
   Flame,
   FlaskConical,
   Grid3x3,
+  Lightbulb,
   Sigma,
   Sparkles,
   Target,
   TrendingUp,
 } from 'lucide-react';
-import { ALL_LESSONS, ALL_QUESTIONS, FORMULAS, SECTIONS, getLessonById } from '../data';
+import { ALL_LESSONS, ALL_QUESTIONS, FORMULAS, SECTIONS, TIPS_AND_TRICKS, getLessonById } from '../data';
 import type { UserProgress } from '../types/curriculum';
 import type { AppView } from './Topbar';
 
@@ -87,6 +88,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ progress, onSelectLesson, 
                 onClick={() => onNavigate('labs')}
               >
                 <FlaskConical size={16} /> Explore 7 Interactive Labs
+              </button>
+              <button
+                type="button"
+                className="btn"
+                style={{ background: 'rgba(255,255,255,0.16)', color: '#fff', borderColor: 'rgba(255,255,255,0.35)' }}
+                onClick={() => onNavigate('tips')}
+              >
+                <Lightbulb size={16} /> Tips &amp; Tricks ({TIPS_AND_TRICKS.length})
               </button>
               <button
                 type="button"

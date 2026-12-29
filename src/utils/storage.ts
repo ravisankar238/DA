@@ -7,6 +7,7 @@ const getTodayStr = () => new Date().toISOString().slice(0, 10);
 export const defaultProgress: UserProgress = {
   completedLessons: [],
   bookmarkedLessons: [],
+  savedTips: [],
   notes: {},
   attempts: [],
   lastLessonId: undefined,
@@ -32,6 +33,7 @@ export function loadProgress(): UserProgress {
     return {
       completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
       bookmarkedLessons: Array.isArray(parsed.bookmarkedLessons) ? parsed.bookmarkedLessons : [],
+      savedTips: Array.isArray(parsed.savedTips) ? parsed.savedTips : [],
       notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
       attempts: Array.isArray(parsed.attempts) ? parsed.attempts.slice(-500) : [],
       lastLessonId: parsed.lastLessonId,

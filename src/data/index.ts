@@ -8,6 +8,7 @@ import { mlSection } from './ml';
 import { aiSection } from './ai';
 import { gaSection } from './ga';
 import { FORMULAS } from './formulas';
+import { TIPS_AND_TRICKS } from './tipsTricks';
 
 export const SECTIONS: Section[] = [
   probStatsSection,
@@ -24,7 +25,7 @@ export const ALL_LESSONS: Lesson[] = SECTIONS.flatMap((s) => s.lessons);
 
 export const ALL_QUESTIONS: Question[] = ALL_LESSONS.flatMap((l) => l.questions);
 
-export { FORMULAS };
+export { FORMULAS, TIPS_AND_TRICKS };
 
 export function getSectionById(id: SectionId): Section | undefined {
   return SECTIONS.find((s) => s.id === id);
