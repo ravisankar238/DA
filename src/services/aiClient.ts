@@ -1,9 +1,8 @@
 export type AiProviderId =
   | 'gemini'
-  | 'agentrouter'
+  | 'openrouter'
   | 'deepseek'
   | 'groq'
-  | 'openrouter'
   | 'openai'
   | 'anthropic'
   | 'custom';
@@ -44,28 +43,23 @@ export const AI_PROVIDERS: ProviderSpec[] = [
     note: 'Direct browser call via x-goog-api-key header. Click "Fetch Models" to list every model active on your key.',
   },
   {
-    id: 'agentrouter',
-    label: 'AgentRouter (DeepSeek & Multi-Model)',
-    shortLabel: 'AgentRouter',
-    keyPlaceholder: 'sk-...',
-    keyUrl: 'https://agentrouter.org',
-    keyUrlLabel: 'Get AgentRouter API key',
-    defaultBaseUrl: 'https://agentrouter.org/v1',
-    baseUrlPresets: [
-      { label: 'agentrouter.org/v1', url: 'https://agentrouter.org/v1' },
-      { label: 'co.agentrouter.org/v1', url: 'https://co.agentrouter.org/v1' },
-      { label: 'agent-router.net/aggregate/openai/v1', url: 'https://agent-router.net/aggregate/openai/v1' },
-    ],
-    defaultModel: 'deepseek-v4-flash',
+    id: 'openrouter',
+    label: 'OpenRouter (Free & Any Model)',
+    shortLabel: 'OpenRouter',
+    keyPlaceholder: 'sk-or-v1-...',
+    keyUrl: 'https://openrouter.ai/keys',
+    keyUrlLabel: 'Get OpenRouter key',
+    defaultBaseUrl: 'https://openrouter.ai/api/v1',
+    defaultModel: 'openrouter/free',
     suggestedModels: [
-      { id: 'deepseek-v4-flash', label: 'deepseek-v4-flash (Fast)' },
-      { id: 'deepseek-v4-pro', label: 'deepseek-v4-pro (Deep reasoning)' },
-      { id: 'deepseek-flash', label: 'deepseek-flash' },
-      { id: 'agentrouter/deepseek-v4-flash', label: 'agentrouter/deepseek-v4-flash' },
+      { id: 'openrouter/free', label: 'openrouter/free (Auto free router)' },
+      { id: 'google/gemini-2.5-flash', label: 'google/gemini-2.5-flash' },
+      { id: 'deepseek/deepseek-r1', label: 'deepseek/deepseek-r1' },
+      { id: 'openai/gpt-4o-mini', label: 'openai/gpt-4o-mini' },
+      { id: 'anthropic/claude-3.5-sonnet', label: 'anthropic/claude-3.5-sonnet' },
     ],
     requiresKey: true,
-    supportsCustomUrl: true,
-    note: 'Paste your AgentRouter API key for DeepSeek models. Switch Base URL preset if your key uses agent-router.net, and click refresh to load your live model list.',
+    note: 'Uses https://openrouter.ai/api/v1/chat/completions with your OpenRouter key. Defaults to openrouter/free — edit the Model ID anytime.',
   },
   {
     id: 'deepseek',
@@ -99,24 +93,6 @@ export const AI_PROVIDERS: ProviderSpec[] = [
     ],
     requiresKey: true,
     note: 'OpenAI-compatible endpoint with very fast token speeds.',
-  },
-  {
-    id: 'openrouter',
-    label: 'OpenRouter (Any Model, One Key)',
-    shortLabel: 'OpenRouter',
-    keyPlaceholder: 'sk-or-v1-...',
-    keyUrl: 'https://openrouter.ai/keys',
-    keyUrlLabel: 'Get OpenRouter key',
-    defaultBaseUrl: 'https://openrouter.ai/api/v1',
-    defaultModel: 'google/gemini-2.5-flash',
-    suggestedModels: [
-      { id: 'google/gemini-2.5-flash', label: 'google/gemini-2.5-flash' },
-      { id: 'openai/gpt-4o-mini', label: 'openai/gpt-4o-mini' },
-      { id: 'anthropic/claude-3.5-sonnet', label: 'anthropic/claude-3.5-sonnet' },
-      { id: 'deepseek/deepseek-r1', label: 'deepseek/deepseek-r1' },
-    ],
-    requiresKey: true,
-    note: 'Switch between Gemini, GPT, Claude, DeepSeek, Llama & free models using one API key.',
   },
   {
     id: 'openai',
@@ -226,15 +202,25 @@ export function getActiveKey(config: AiConfig): string {
   return (config.apiKeys[config.provider] || '').trim();
 }
 
+function normalizeConfig(parsed: Partial<AiConfig>, persistMode: 'local' | 'session'): AiConfig {
+  const validIds = new Set(AI_PROVIDERS.map((p) => p.id));
+  const rawProvider = parsed.provider as string | undefined;
+  const provider: AiProviderId =
+    rawProvider && validIds.has(rawProvider as AiProviderId)
+      ? (rawProvider as AiProviderId)
+      : 'openrouter';
+  return { ...defaultAiConfig, ...parsed, provider, persistMode };
+}
+
 export function loadAiConfig(): AiConfig {
   try {
     const rawSession = sessionStorage.getItem(CONFIG_SESSION_KEY);
     if (rawSession) {
-      return { ...defaultAiConfig, ...JSON.parse(rawSession), persistMode: 'session' };
+      return normalizeConfig(JSON.parse(rawSession), 'session');
     }
     const rawLocal = localStorage.getItem(CONFIG_LOCAL_KEY);
     if (rawLocal) {
-      return { ...defaultAiConfig, ...JSON.parse(rawLocal), persistMode: 'local' };
+      return normalizeConfig(JSON.parse(rawLocal), 'local');
     }
   } catch {
     // ignore storage errors
@@ -331,14 +317,17 @@ function humanizeApiError(status: number, bodyText: string, providerLabel: strin
     detail = bodyText.slice(0, 220);
   }
 
-  if (status === 401 || status === 403) {
-    return `${providerLabel} rejected the API key (HTTP ${status}). Please double-check your key and permissions.${detail ? ` Details: ${detail}` : ''}`;
+  if (status === 401) {
+    return `${providerLabel} authentication failed (HTTP 401): Invalid or missing API key. Please check your key in API Settings (ensure no extra spaces and the key is active).${detail ? ` Details: ${detail}` : ''}`;
+  }
+  if (status === 403) {
+    return `${providerLabel} denied access (HTTP 403). Please verify your API key permissions and account access.${detail ? ` Details: ${detail}` : ''}`;
   }
   if (status === 404) {
     return `Model or endpoint not found on ${providerLabel} (HTTP 404). Try clicking "Fetch Models" or switching the model name.${detail ? ` Details: ${detail}` : ''}`;
   }
   if (status === 429) {
-    return `${providerLabel} rate limit or quota exceeded (HTTP 429). Wait a moment or try a lighter model.${detail ? ` Details: ${detail}` : ''}`;
+    return `${providerLabel} rate limit or quota exceeded (HTTP 429). Please wait a few seconds and retry, or switch to another model (e.g., openrouter/free).${detail ? ` Details: ${detail}` : ''}`;
   }
   return `${providerLabel} returned HTTP ${status}.${detail ? ` ${detail}` : ''}`;
 }
@@ -461,14 +450,10 @@ export async function sendTutorMessage(
       return text;
     }
 
-    // OpenAI / AgentRouter / DeepSeek / OpenRouter / Groq / Custom OpenAI-compatible
+    // OpenAI / OpenRouter / DeepSeek / Groq / Custom OpenAI-compatible
     const baseUrl = getActiveBaseUrl(config);
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
-    if (config.provider === 'openrouter') {
-      headers['HTTP-Referer'] = window.location.origin;
-      headers['X-Title'] = 'GATE DA Studio';
-    }
 
     const res = await fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
