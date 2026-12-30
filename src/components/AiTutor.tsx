@@ -250,13 +250,13 @@ export const AiTutor: React.FC<AiTutorProps> = ({ initialLessonId, onSelectLesso
         {
           id: 'test',
           role: 'user',
-          content: 'Reply with strictly: Connected! Ready for GATE DA.',
+          content: 'Say "Connected! Ready to teach GATE DA." in one short sentence.',
           timestamp: Date.now(),
         },
       ]);
       setTestStatus({
         ok: true,
-        msg: `${spec.shortLabel} (${activeModel}) works! Reply: "${reply.slice(0, 60)}"`,
+        msg: `${spec.shortLabel} (${activeModel}) works! Reply: "${reply.slice(0, 80)}"`,
       });
     } catch (e) {
       setTestStatus({ ok: false, msg: e instanceof Error ? e.message : String(e) });
@@ -374,10 +374,10 @@ export const AiTutor: React.FC<AiTutorProps> = ({ initialLessonId, onSelectLesso
             GATE DA AI Tutor
           </h1>
           <p style={{ margin: '5px 0 0', color: 'var(--text-secondary)', fontSize: 14 }}>
-            Ask doubts, generate GATE numericals, or drill concepts with <strong>Gemini</strong>,{' '}
-            <strong>AgentRouter (DeepSeek)</strong>, <strong>DeepSeek</strong>, <strong>Groq</strong>,{' '}
-            <strong>OpenRouter</strong>, <strong>OpenAI</strong>, <strong>Claude</strong>, or local{' '}
-            <strong>Ollama</strong>.
+            Ask doubts, generate GATE numericals, or drill concepts with <strong>OpenRouter</strong>{' '}
+            (<code className="inline-code">openrouter/free</code>), <strong>Gemini</strong>,{' '}
+            <strong>DeepSeek</strong>, <strong>Groq</strong>, <strong>OpenAI</strong>,{' '}
+            <strong>Claude</strong>, or local <strong>Ollama</strong>.
           </p>
         </div>
 
@@ -613,7 +613,7 @@ export const AiTutor: React.FC<AiTutorProps> = ({ initialLessonId, onSelectLesso
               </div>
             </div>
 
-            {/* Custom Base URL (AgentRouter / Custom) */}
+            {/* Custom Base URL */}
             {spec.supportsCustomUrl && (
               <div className="control-group" style={{ gridColumn: '1 / -1' }}>
                 <label>Base URL (OpenAI-compatible endpoint)</label>
@@ -760,7 +760,7 @@ export const AiTutor: React.FC<AiTutorProps> = ({ initialLessonId, onSelectLesso
             <p style={{ margin: 0, fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
               {isReady
                 ? 'Ask any question from Probability, Linear Algebra, ML, AI, DSA, DBMS, Calculus, or GA — math renders live with KaTeX!'
-                : 'Paste a Gemini, AgentRouter (DeepSeek), DeepSeek, Groq, or OpenRouter API key in API Settings above to start chatting. Your key never leaves your browser.'}
+                : 'Paste your OpenRouter, Gemini, DeepSeek, or Groq API key in API Settings above to start chatting. Your key never leaves your browser.'}
             </p>
           </div>
         ) : (
