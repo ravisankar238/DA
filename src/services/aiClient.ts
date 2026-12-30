@@ -1,8 +1,10 @@
 export type AiProviderId =
   | 'gemini'
-  | 'openai'
-  | 'openrouter'
+  | 'agentrouter'
+  | 'deepseek'
   | 'groq'
+  | 'openrouter'
+  | 'openai'
   | 'anthropic'
   | 'custom';
 
@@ -14,6 +16,7 @@ export interface ProviderSpec {
   keyUrl?: string;
   keyUrlLabel?: string;
   defaultBaseUrl: string;
+  baseUrlPresets?: { label: string; url: string }[];
   defaultModel: string;
   suggestedModels: { id: string; label: string }[];
   requiresKey: boolean;
@@ -39,6 +42,45 @@ export const AI_PROVIDERS: ProviderSpec[] = [
     ],
     requiresKey: true,
     note: 'Direct browser call via x-goog-api-key header. Click "Fetch Models" to list every model active on your key.',
+  },
+  {
+    id: 'agentrouter',
+    label: 'AgentRouter (DeepSeek & Multi-Model)',
+    shortLabel: 'AgentRouter',
+    keyPlaceholder: 'sk-...',
+    keyUrl: 'https://agentrouter.org',
+    keyUrlLabel: 'Get AgentRouter API key',
+    defaultBaseUrl: 'https://co.agentrouter.org/v1',
+    baseUrlPresets: [
+      { label: 'co.agentrouter.org/v1', url: 'https://co.agentrouter.org/v1' },
+      { label: 'agent-router.net/aggregate/openai/v1', url: 'https://agent-router.net/aggregate/openai/v1' },
+    ],
+    defaultModel: 'deepseek-v4-flash',
+    suggestedModels: [
+      { id: 'deepseek-v4-flash', label: 'deepseek-v4-flash (Fast)' },
+      { id: 'deepseek-v4-pro', label: 'deepseek-v4-pro (Deep reasoning)' },
+      { id: 'deepseek-flash', label: 'deepseek-flash' },
+      { id: 'agentrouter/deepseek-v4-flash', label: 'agentrouter/deepseek-v4-flash' },
+    ],
+    requiresKey: true,
+    supportsCustomUrl: true,
+    note: 'Paste your AgentRouter API key for DeepSeek models. Switch Base URL preset if your key uses agent-router.net, and click refresh to load your live model list.',
+  },
+  {
+    id: 'deepseek',
+    label: 'DeepSeek (Official API)',
+    shortLabel: 'DeepSeek',
+    keyPlaceholder: 'sk-...',
+    keyUrl: 'https://platform.deepseek.com/api_keys',
+    keyUrlLabel: 'Get DeepSeek API key',
+    defaultBaseUrl: 'https://api.deepseek.com',
+    defaultModel: 'deepseek-flash',
+    suggestedModels: [
+      { id: 'deepseek-flash', label: 'deepseek-flash (Fast, thinking + non-thinking)' },
+      { id: 'deepseek-v4-pro', label: 'deepseek-v4-pro (Complex math & reasoning)' },
+    ],
+    requiresKey: true,
+    note: 'Uses DeepSeek’s official OpenAI-compatible API. Note: legacy deepseek-chat / deepseek-reasoner IDs were retired in favor of deepseek-flash and deepseek-v4-pro.',
   },
   {
     id: 'groq',
@@ -117,7 +159,8 @@ export const AI_PROVIDERS: ProviderSpec[] = [
     defaultModel: 'llama3.2',
     suggestedModels: [
       { id: 'llama3.2', label: 'llama3.2 (Ollama)' },
-      { id: 'deepseek-chat', label: 'deepseek-chat (DeepSeek API)' },
+      { id: 'deepseek-flash', label: 'deepseek-flash' },
+      { id: 'deepseek-v4-pro', label: 'deepseek-v4-pro' },
       { id: 'mistral-small-latest', label: 'mistral-small-latest' },
     ],
     requiresKey: false,
@@ -130,6 +173,7 @@ export interface AiConfig {
   provider: AiProviderId;
   apiKeys: Partial<Record<AiProviderId, string>>;
   models: Partial<Record<AiProviderId, string>>;
+  baseUrls?: Partial<Record<AiProviderId, string>>;
   customBaseUrl: string;
   temperature: number;
   persistMode: 'local' | 'session';
@@ -152,6 +196,7 @@ export const defaultAiConfig: AiConfig = {
   provider: 'gemini',
   apiKeys: {},
   models: {},
+  baseUrls: {},
   customBaseUrl: 'http://localhost:11434/v1',
   temperature: 0.4,
   persistMode: 'local',
@@ -164,6 +209,16 @@ export function getProviderSpec(id: AiProviderId): ProviderSpec {
 export function getActiveModel(config: AiConfig): string {
   const custom = config.models[config.provider]?.trim();
   return custom || getProviderSpec(config.provider).defaultModel;
+}
+
+export function getActiveBaseUrl(config: AiConfig): string {
+  const spec = getProviderSpec(config.provider);
+  const override = config.baseUrls?.[config.provider]?.trim();
+  if (override) return override.replace(/\/+$/, '');
+  if (config.provider === 'custom' && config.customBaseUrl.trim()) {
+    return config.customBaseUrl.trim().replace(/\/+$/, '');
+  }
+  return spec.defaultBaseUrl.replace(/\/+$/, '');
 }
 
 export function getActiveKey(config: AiConfig): string {
@@ -312,7 +367,7 @@ export async function fetchAvailableModels(config: AiConfig): Promise<string[]> 
   }
 
   // OpenAI-compatible /models
-  const baseUrl = (config.provider === 'custom' ? config.customBaseUrl : spec.defaultBaseUrl).replace(/\/+$/, '');
+  const baseUrl = getActiveBaseUrl(config);
   const headers: Record<string, string> = {};
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
   const res = await fetch(`${baseUrl}/models`, { headers });
@@ -405,8 +460,8 @@ export async function sendTutorMessage(
       return text;
     }
 
-    // OpenAI / OpenRouter / Groq / Custom OpenAI-compatible
-    const baseUrl = (config.provider === 'custom' ? config.customBaseUrl : spec.defaultBaseUrl).replace(/\/+$/, '');
+    // OpenAI / AgentRouter / DeepSeek / OpenRouter / Groq / Custom OpenAI-compatible
+    const baseUrl = getActiveBaseUrl(config);
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
     if (config.provider === 'openrouter') {

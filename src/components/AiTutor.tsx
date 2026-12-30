@@ -25,6 +25,7 @@ import {
   AI_PROVIDERS,
   clearAllApiKeys,
   fetchAvailableModels,
+  getActiveBaseUrl,
   getActiveKey,
   getActiveModel,
   getProviderSpec,
@@ -217,6 +218,16 @@ export const AiTutor: React.FC<AiTutorProps> = ({ initialLessonId, onSelectLesso
     setTestStatus(null);
   };
 
+  const updateBaseUrl = (val: string) => {
+    setConfig((prev) => ({
+      ...prev,
+      baseUrls: { ...(prev.baseUrls || {}), [prev.provider]: val },
+      customBaseUrl: prev.provider === 'custom' ? val : prev.customBaseUrl,
+    }));
+    setFetchedModels([]);
+    setTestStatus(null);
+  };
+
   const handleFetchModels = async () => {
     setFetchingModels(true);
     setTestStatus(null);
@@ -364,8 +375,9 @@ export const AiTutor: React.FC<AiTutorProps> = ({ initialLessonId, onSelectLesso
           </h1>
           <p style={{ margin: '5px 0 0', color: 'var(--text-secondary)', fontSize: 14 }}>
             Ask doubts, generate GATE numericals, or drill concepts with <strong>Gemini</strong>,{' '}
-            <strong>Groq</strong>, <strong>OpenRouter</strong>, <strong>OpenAI</strong>,{' '}
-            <strong>Claude</strong>, or any OpenAI-compatible API (including local <strong>Ollama</strong>).
+            <strong>AgentRouter (DeepSeek)</strong>, <strong>DeepSeek</strong>, <strong>Groq</strong>,{' '}
+            <strong>OpenRouter</strong>, <strong>OpenAI</strong>, <strong>Claude</strong>, or local{' '}
+            <strong>Ollama</strong>.
           </p>
         </div>
 
@@ -601,17 +613,32 @@ export const AiTutor: React.FC<AiTutorProps> = ({ initialLessonId, onSelectLesso
               </div>
             </div>
 
-            {/* Custom Base URL */}
+            {/* Custom Base URL (AgentRouter / Custom) */}
             {spec.supportsCustomUrl && (
-              <div className="control-group">
-                <label>Base URL (must support /chat/completions)</label>
+              <div className="control-group" style={{ gridColumn: '1 / -1' }}>
+                <label>Base URL (OpenAI-compatible endpoint)</label>
                 <input
                   type="text"
-                  value={config.customBaseUrl}
-                  onChange={(e) => setConfig((prev) => ({ ...prev, customBaseUrl: e.target.value }))}
-                  placeholder="https://api.deepseek.com/v1"
+                  value={getActiveBaseUrl(config)}
+                  onChange={(e) => updateBaseUrl(e.target.value)}
+                  placeholder={spec.defaultBaseUrl}
                   style={{ fontFamily: 'var(--font-mono)', fontSize: 12.5 }}
                 />
+                {spec.baseUrlPresets && spec.baseUrlPresets.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+                    {spec.baseUrlPresets.map((preset) => (
+                      <button
+                        key={preset.url}
+                        type="button"
+                        className={`btn btn-sm ${getActiveBaseUrl(config) === preset.url ? 'btn-primary' : 'btn-secondary'}`}
+                        style={{ padding: '3px 8px', fontSize: 11, fontFamily: 'var(--font-mono)' }}
+                        onClick={() => updateBaseUrl(preset.url)}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
@@ -733,7 +760,7 @@ export const AiTutor: React.FC<AiTutorProps> = ({ initialLessonId, onSelectLesso
             <p style={{ margin: 0, fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
               {isReady
                 ? 'Ask any question from Probability, Linear Algebra, ML, AI, DSA, DBMS, Calculus, or GA — math renders live with KaTeX!'
-                : 'Paste a free Gemini, Groq, or OpenRouter API key in API Settings above to start chatting. Your key never leaves your browser.'}
+                : 'Paste a Gemini, AgentRouter (DeepSeek), DeepSeek, Groq, or OpenRouter API key in API Settings above to start chatting. Your key never leaves your browser.'}
             </p>
           </div>
         ) : (
