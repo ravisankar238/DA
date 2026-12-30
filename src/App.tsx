@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AiTutor } from './components/AiTutor';
 import { Dashboard } from './components/Dashboard';
 import { FormulaSheet } from './components/FormulaSheet';
 import { LabsHub } from './components/LabsHub';
@@ -22,6 +23,7 @@ export const App: React.FC = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [tutorLessonId, setTutorLessonId] = useState<string | undefined>(undefined);
 
   // Persist progress & apply theme
   useEffect(() => {
@@ -47,6 +49,12 @@ export const App: React.FC = () => {
     setActiveLessonId(lessonId);
     setView('lesson');
     setProgress((prev) => ({ ...prev, lastLessonId: lessonId }));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleAskTutor = (lessonId: string) => {
+    setTutorLessonId(lessonId);
+    setView('tutor');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -165,6 +173,7 @@ export const App: React.FC = () => {
               onToggleBookmark={handleToggleBookmark}
               onSaveNote={handleSaveNote}
               onSelectLesson={handleSelectLesson}
+              onAskTutor={handleAskTutor}
               onRecordAttempt={handleRecordAttempt}
             />
           )}
@@ -174,6 +183,13 @@ export const App: React.FC = () => {
             <TipsTricks
               savedTips={progress.savedTips}
               onToggleSaveTip={handleToggleSaveTip}
+              onSelectLesson={handleSelectLesson}
+            />
+          )}
+          {view === 'tutor' && (
+            <AiTutor
+              key={tutorLessonId || 'general'}
+              initialLessonId={tutorLessonId}
               onSelectLesson={handleSelectLesson}
             />
           )}

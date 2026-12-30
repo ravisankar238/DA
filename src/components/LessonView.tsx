@@ -6,6 +6,7 @@ import {
   Bookmark,
   BookmarkCheck,
   BookOpenCheck,
+  Bot,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -34,6 +35,7 @@ interface LessonViewProps {
   onToggleBookmark: (id: string) => void;
   onSaveNote: (id: string, value: string) => void;
   onSelectLesson: (id: string) => void;
+  onAskTutor: (lessonId: string) => void;
   onRecordAttempt: (q: Question, correct: boolean) => void;
 }
 
@@ -233,6 +235,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
   onToggleBookmark,
   onSaveNote,
   onSelectLesson,
+  onAskTutor,
   onRecordAttempt,
 }) => {
   const prevLesson = flatIndex > 0 ? ALL_LESSONS[flatIndex - 1] : undefined;
@@ -289,6 +292,15 @@ export const LessonView: React.FC<LessonViewProps> = ({
           >
             {bookmarked ? <BookmarkCheck size={15} style={{ color: 'var(--accent)' }} /> : <Bookmark size={15} />}
             {bookmarked ? 'Bookmarked' : 'Bookmark'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-secondary"
+            style={{ borderColor: 'var(--accent-border)', color: 'var(--accent)' }}
+            onClick={() => onAskTutor(lesson.id)}
+          >
+            <Bot size={15} />
+            Ask AI Tutor
           </button>
         </div>
       </header>

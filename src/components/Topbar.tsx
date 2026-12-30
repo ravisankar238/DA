@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   BookOpen,
+  Bot,
   ClipboardCheck,
   FlaskConical,
   Home,
@@ -12,7 +13,7 @@ import {
   Sun,
 } from 'lucide-react';
 
-export type AppView = 'dashboard' | 'lesson' | 'labs' | 'formulas' | 'tips' | 'practice';
+export type AppView = 'dashboard' | 'lesson' | 'labs' | 'formulas' | 'tips' | 'tutor' | 'practice';
 
 interface TopbarProps {
   view: AppView;
@@ -82,7 +83,15 @@ export const Topbar: React.FC<TopbarProps> = ({
             onClick={() => onNavigate('tips')}
           >
             <Lightbulb size={14} />
-            <span className="nav-label">Tips &amp; Tricks</span>
+            <span className="nav-label">Tips</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-pill ${view === 'tutor' ? 'active' : ''}`}
+            onClick={() => onNavigate('tutor')}
+          >
+            <Bot size={14} />
+            <span className="nav-label">AI Tutor</span>
           </button>
           <button
             type="button"
@@ -90,7 +99,7 @@ export const Topbar: React.FC<TopbarProps> = ({
             onClick={() => onNavigate('practice')}
           >
             <ClipboardCheck size={14} />
-            <span className="nav-label">Practice &amp; Mock</span>
+            <span className="nav-label">Mock</span>
           </button>
         </nav>
       </div>
