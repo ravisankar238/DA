@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Award,
   Bookmark,
+  Bot,
   BrainCircuit,
   ClipboardCheck,
   Code2,
@@ -88,6 +89,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ progress, onSelectLesson, 
                 onClick={() => onNavigate('labs')}
               >
                 <FlaskConical size={16} /> Explore 7 Interactive Labs
+              </button>
+              <button
+                type="button"
+                className="btn"
+                style={{ background: 'rgba(255,255,255,0.16)', color: '#fff', borderColor: 'rgba(255,255,255,0.35)' }}
+                onClick={() => onNavigate('tutor')}
+              >
+                <Bot size={16} /> AI Tutor (BYOK)
               </button>
               <button
                 type="button"
