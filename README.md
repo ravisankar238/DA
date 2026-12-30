@@ -8,7 +8,7 @@ Interactive web platform covering the complete official **GATE Data Science & Ar
 - **GATE Mock Exam Simulator:** MCQ, MSQ, and NAT questions with official marking scheme, negative marking on MCQs only, timer, question palette, and explanations.
 - **Formula Cheat Sheet:** Searchable, print-ready KaTeX reference across all 8 sections.
 - **Tips, Tricks & Trap Radar:** 47 exam-tested shortcuts, common negative-marking traps, memory aids, time-saving strategies, and the 180-minute 3-pass blueprint — filterable, bookmarkable, and print-ready.
-- **Multi-Provider AI Tutor (BYOK):** Built-in chat tutor with live KaTeX math rendering supporting **Google Gemini**, **Groq**, **OpenRouter**, **OpenAI**, **Anthropic Claude**, and any **OpenAI-compatible endpoint** (e.g., Ollama, DeepSeek, Mistral, Together). API keys stay strictly inside your browser (`localStorage` or session-only) — never committed or sent to any third-party backend.
+- **Multi-Provider AI Tutor (BYOK):** Built-in chat tutor with live KaTeX math rendering supporting **Google Gemini**, **AgentRouter (DeepSeek)**, **DeepSeek (Official)**, **Groq**, **OpenRouter**, **OpenAI**, **Anthropic Claude**, and any **OpenAI-compatible endpoint** (e.g., Ollama, LM Studio, Mistral, Together). API keys stay strictly inside your browser (`localStorage` or session-only) — never committed or sent to any third-party backend.
 - **Progress Persistence:** Completed lessons, bookmarks, saved tips, notes, quiz accuracy, streak, and theme stored locally in `localStorage`.
 
 ## Local Development
