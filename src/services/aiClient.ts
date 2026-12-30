@@ -50,8 +50,9 @@ export const AI_PROVIDERS: ProviderSpec[] = [
     keyPlaceholder: 'sk-...',
     keyUrl: 'https://agentrouter.org',
     keyUrlLabel: 'Get AgentRouter API key',
-    defaultBaseUrl: 'https://co.agentrouter.org/v1',
+    defaultBaseUrl: 'https://agentrouter.org/v1',
     baseUrlPresets: [
+      { label: 'agentrouter.org/v1', url: 'https://agentrouter.org/v1' },
       { label: 'co.agentrouter.org/v1', url: 'https://co.agentrouter.org/v1' },
       { label: 'agent-router.net/aggregate/openai/v1', url: 'https://agent-router.net/aggregate/openai/v1' },
     ],
